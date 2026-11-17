@@ -1,0 +1,27 @@
+from flask import Flask
+from .extensions import db, migrate
+from .config import DevelopmentConfig, TestingConfig, ProductionConfig
+
+from dotenv import load_dotenv
+
+
+load_dotenv()
+
+def create_app(config_name='development'):
+    from .gigs_blueprint import gigs_bp
+    app = Flask(__name__)
+
+    config_map = {
+        "development": DevelopmentConfig,
+        "testing": TestingConfig,
+        "production": ProductionConfig
+    }
+    config_class = config_map[config_name]
+    app.config.from_object(config_class)
+    print("DB URI:", app.config["SQLALCHEMY_DATABASE_URI"])
+    db.init_app(app)
+    migrate.init_app(app, db)
+
+    app.register_blueprint(gigs_bp, url_prefix="/gigs")
+
+    return app
