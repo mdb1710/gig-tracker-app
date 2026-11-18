@@ -4,6 +4,8 @@ from .config import DevelopmentConfig, TestingConfig, ProductionConfig
 
 from dotenv import load_dotenv
 
+from tracker_app.health import health_bp
+
 
 load_dotenv()
 
@@ -23,5 +25,6 @@ def create_app(config_name='development'):
     migrate.init_app(app, db)
 
     app.register_blueprint(gigs_bp, url_prefix="/gigs")
+    app.register_blueprint(health_bp)
 
     return app
