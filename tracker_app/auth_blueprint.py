@@ -2,7 +2,13 @@ from flask import Blueprint, request, jsonify, g, current_app
 
 from .models import User
 from .extensions import db
-from werkzeug.security import generate_password_hash, check_password_hash  
+from werkzeug.security import generate_password_hash, check_password_hash
+
+import jwt
+import os
+from datetime import datetime, timedelta
+
+JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY")
 
 auth_bp = Blueprint("auth", __name__)
 
@@ -61,3 +67,58 @@ def register_user():
         "id": new_user.id,
         "username": new_user.username
         }), 201
+
+@auth_bp.post("/login")
+def user_login():
+    data = request.get_json()
+
+    if data is None:
+        return jsonify({
+            "code": "VALIDATION_ERROR",
+            "message": "Username and password are required"
+        }), 400
+
+    username = data.get("username")
+    password = data.get("password")
+
+    if not username or not password:
+        return jsonify({
+            "code": "VALIDATION_ERROR",
+            "message": "Username and password are required"
+        }), 401
+
+    user = User.query.filter_by(username=username).first()
+
+    if user is None:
+        return jsonify({
+            "code": "INVALID CREDENTIALS",
+            "message": "Invalid username or password"
+        }), 401
+
+    secret = current_app.config["JWT_SECRET_KEY"]
+    alg = current_app.config["JWT_ALGORITHM"]
+    ttl_minutes = current_app.config["JWT_ACCESS_TTL_MINUTES"]
+    exp = datetime.utcnow() + timedelta(minutes=ttl_minutes)
+
+    stored_hash = user.password_hash
+
+    if not check_password_hash(stored_hash, password):
+        return jsonify({
+            "code": "INVALID CREDENTIALS",
+            "message": "Invalid username or password"
+        }), 401
+
+    payload = {
+            "sub": str(user.id),
+            "username": user.username,
+            "role": "user",
+            "exp": exp
+        }
+
+    token = jwt.encode(payload, secret, algorithm=alg)
+
+    return jsonify({
+        "username": user.username,
+        "role": "user",
+        "token": token
+    }), 200

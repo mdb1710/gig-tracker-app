@@ -11,3 +11,4 @@ __pycache__/
 
 # Secrets - never commit these
 .env
+PROJECT_SUMMARY.md
