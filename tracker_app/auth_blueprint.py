@@ -113,7 +113,7 @@ def user_login():
     payload = {
             "sub": str(user.id),
             "username": user.username,
-            "role": "user",
+            "role": user.role,
             "exp": exp
         }
 
@@ -121,7 +121,7 @@ def user_login():
 
     return jsonify({
         "username": user.username,
-        "role": "user",
+        "role": user.role,
         "token": token
     }), 200
 
