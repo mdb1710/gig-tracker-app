@@ -8,6 +8,8 @@ import jwt
 import os
 from datetime import datetime, timedelta
 
+from .auth.decorators import require_auth
+
 JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY")
 
 auth_bp = Blueprint("auth", __name__)
@@ -122,3 +124,35 @@ def user_login():
         "role": "user",
         "token": token
     }), 200
+
+@auth_bp.get("/me")
+@require_auth
+def me():
+    user = g.current_user
+    print(user)
+    response_body = {
+        "username": user["username"],
+        "role": user["role"]
+    }
+    return jsonify(response_body), 200
+
+@auth_bp.put("/me")
+@require_auth
+def update_username():
+    data = request.get_json()
+    user = g.current_user
+    id = user["id"]
+    new_username = data.get("username")
+    updated_user = User.query.get(id)
+    if updated_user is None:
+        return jsonify({ "code": "INVALID CREDENTIALS", "message": "user not found"}), 404
+    updated_user.username = new_username
+
+    db.session.commit()
+
+    response_body = {
+        "username": new_username,
+        "user": user["role"]
+    }
+
+    return jsonify(response_body), 200 

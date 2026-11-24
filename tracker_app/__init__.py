@@ -21,7 +21,7 @@ def create_app(config_name='development'):
     }
     config_class = config_map[config_name]
     app.config.from_object(config_class)
-    print("DB URI:", app.config["SQLALCHEMY_DATABASE_URI"])
+    print("Current TTL", app.config["JWT_ACCESS_TTL_MINUTES"])
     from .models import User
     db.init_app(app)
     migrate.init_app(app, db)
