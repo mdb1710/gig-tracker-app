@@ -147,7 +147,7 @@ def update_username():
     if updated_user is None:
         return jsonify({ "code": "INVALID CREDENTIALS", "message": "user not found"}), 404
     updated_user.username = new_username
-
+    db.session.add(updated_user)
     db.session.commit()
 
     response_body = {
