@@ -1,8 +1,22 @@
 from flask import Blueprint, request, jsonify, g, current_app
+from tracker_app.models import User, Gig
+from tracker_app.extensions import db
+from sqlalchemy.exc import IntegrityError
 
 from .auth.decorators import require_auth
 
 gigs_bp = Blueprint("gigs", __name__)
+
+def gig_to_dict(row):
+    return {
+        "id": row.id,
+        "title": row.title,
+        "description": row.description,
+        "rate": row.rate,
+        "gig_type": row.gig_type,
+        "status": row.status,
+        "user_id": row.user_id
+    }
 
 @gigs_bp.get("/home")
 @require_auth
@@ -21,3 +35,42 @@ def check_admin():
             "message": "admins only"
         }), 403
     return jsonify({ "role": "admin"}), 200
+
+@gigs_bp.get("/gigs")
+@require_auth
+def list_gigs():
+    user = g.current_user
+    user_id = user["id"]
+    gigs = Gig.query.filter(Gig.user_id == user_id).all()
+    return jsonify([gig_to_dict(g) for g in gigs]), 200 
+
+@gigs_bp.post("/gigs")
+@require_auth
+def create_gig():
+    data = request.get_json()
+    if not data or not all([data.get("title"), data.get("rate"), data.get("gig_type"), data.get("status")]):
+        return jsonify({ 
+            "code": "DATA_ERROR",
+            "message": "missing or invalid fields"
+        }), 400
+    user_id = g.current_user["id"]
+    try:
+        new_gig = Gig(
+            title = data.get("title"),
+            description = data.get("description"),
+            rate = data.get("rate"),
+            gig_type = data.get("gig_type"),
+            status = data.get("status"),
+            user_id = user_id
+        )
+        db.session.add(new_gig)
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+        # keep your existing response body / status code
+        return jsonify({
+            "error": "a gig with that title already exists"
+        }), 409
+    return jsonify(gig_to_dict(new_gig)), 201
+
+

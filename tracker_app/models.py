@@ -8,6 +8,7 @@ class User(db.Model):
     password_hash = db.Column(db.String, nullable=False)
     role = db.Column(db.String, nullable=False, default="user")
     created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    gigs = db.relationship("Gig", back_populates="user")
 
 class Gig(db.Model):
     __tablename__ = "gigs"
@@ -19,3 +20,4 @@ class Gig(db.Model):
     status = db.Column(db.String, nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
     user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    user = db.relationship("User", back_populates="gigs")
