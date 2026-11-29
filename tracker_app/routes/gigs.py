@@ -26,34 +26,34 @@ def test_gigs():
     user = g.current_user
     return jsonify({ "success": "logged-in" }), 200
 
-@gigs_bp.post("/gigs")
-@require_auth
-def create_gig():
-    data = request.get_json()
-    if not data or not all([data.get("title"), data.get("rate"), data.get("gig_type"), data.get("status")]):
-        return jsonify({ 
-            "code": "DATA_ERROR",
-            "message": "missing or invalid fields"
-        }), 400
-    user_id = g.current_user["id"]
-    try:
-        new_gig = Gig(
-            title = data["title"],
-            description = data["description"],
-            rate = data["rate"],
-            gig_type = data["gig_type"],
-            status = data["status"],
-            user_id = user_id
-        )
-        db.session.add(new_gig)
-        db.session.commit()
-    except IntegrityError:
-        db.session.rollback()
-        # keep your existing response body / status code
-        return jsonify({
-            "error": "a gig with that title already exists"
-        }), 409
-    return jsonify(gig_to_dict(new_gig)), 201
+# @gigs_bp.post("/gigs")
+# @require_auth
+# def create_gig():
+#     data = request.get_json()
+#     if not data or not all([data.get("title"), data.get("rate"), data.get("gig_type"), data.get("status")]):
+#         return jsonify({ 
+#             "code": "DATA_ERROR",
+#             "message": "missing or invalid fields"
+#         }), 400
+#     user_id = g.current_user["id"]
+#     try:
+#         new_gig = Gig(
+#             title = data["title"],
+#             description = data["description"],
+#             rate = data["rate"],
+#             gig_type = data["gig_type"],
+#             status = data["status"],
+#             user_id = user_id
+#         )
+#         db.session.add(new_gig)
+#         db.session.commit()
+#     except IntegrityError:
+#         db.session.rollback()
+#         # keep your existing response body / status code
+#         return jsonify({
+#             "error": "a gig with that title already exists"
+#         }), 409
+#     return jsonify(gig_to_dict(new_gig)), 201
         
     
 
