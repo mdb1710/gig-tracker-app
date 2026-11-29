@@ -44,6 +44,23 @@ def list_gigs():
     gigs = Gig.query.filter(Gig.user_id == user_id).all()
     return jsonify([gig_to_dict(g) for g in gigs]), 200 
 
+@gigs_bp.get("/gigs/<int:gig_id>")
+@require_auth
+def get_gig(gig_id):
+    user = g.current_user
+    gig = Gig.query.filter(Gig.id == gig_id).first()
+    if not gig:
+        return jsonify({
+            "code": "GIG_NOT_FOUND",
+            "message": "gig not found"
+        }), 404
+    if gig.user_id != user["id"]:
+        return jsonify({
+            "code": "ACCESS_ERROR",
+            "message": "gig belongs to another user"
+        }), 403
+    return jsonify(gig_to_dict(gig)), 200
+
 @gigs_bp.post("/gigs")
 @require_auth
 def create_gig():
