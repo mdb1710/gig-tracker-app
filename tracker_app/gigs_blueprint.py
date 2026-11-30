@@ -100,6 +100,11 @@ def update_gig(gig_id):
             "code": "GIG_NOT_FOUND",
             "message": "gig not found"
         }), 404
+    if existing_gig.user_id != user["id"]:
+        return jsonify({
+            "code": "ACCESS_ERROR",
+            "message": "gig belongs to another user"
+        }), 403
     data = request.get_json()
     if "title" in data:
         existing_gig.title = data.get("title")
@@ -127,6 +132,11 @@ def delete_gig(gig_id):
             "code": "GIG_NOT_FOUND",
             "message": "gig not found"
         }), 404
+    if existing_gig.user_id != user["id"]:
+        return jsonify({
+            "code": "ACCESS_ERROR",
+            "message": "gig belongs to another user"
+        }), 403
     db.session.delete(existing_gig)
     db.session.commit()
     return jsonify(""), 204
