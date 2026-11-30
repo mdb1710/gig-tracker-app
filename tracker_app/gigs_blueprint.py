@@ -90,4 +90,45 @@ def create_gig():
         }), 409
     return jsonify(gig_to_dict(new_gig)), 201
 
+@gigs_bp.patch("/gigs/<int:gig_id>")
+@require_auth
+def update_gig(gig_id):
+    user = g.current_user
+    existing_gig = Gig.query.filter(Gig.id == gig_id).first()
+    if existing_gig is None:
+        return jsonify({
+            "code": "GIG_NOT_FOUND",
+            "message": "gig not found"
+        }), 404
+    data = request.get_json()
+    if "title" in data:
+        existing_gig.title = data.get("title")
+    if "description" in data:
+        existing_gig.description = data.get("description")
+    if "rate" in data:
+        existing_gig.rate = data.get("rate")
+    if "gig_type" in data:
+        existing_gig.gig_type = data.get("gig_type")
+    if "status" in data:
+        existing_gig.status = data.get("status")
+
+    db.session.commit()
+
+    return jsonify(gig_to_dict(existing_gig)), 200
+
+
+@gigs_bp.delete("/gigs/<int:gig_id>")
+@require_auth
+def delete_gig(gig_id):
+    user = g.current_user
+    existing_gig = Gig.query.filter(Gig.id == gig_id).first()
+    if existing_gig is None:
+        return jsonify({
+            "code": "GIG_NOT_FOUND",
+            "message": "gig not found"
+        }), 404
+    db.session.delete(existing_gig)
+    db.session.commit()
+    return jsonify(""), 204
+
 
