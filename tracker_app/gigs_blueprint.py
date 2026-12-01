@@ -1,4 +1,4 @@
-from flask import Blueprint, request, jsonify, g, current_app
+from flask import Blueprint, request, jsonify, g, current_app, abort
 from tracker_app.models import User, Gig
 from tracker_app.extensions import db
 from sqlalchemy.exc import IntegrityError
@@ -39,10 +39,42 @@ def check_admin():
 @gigs_bp.get("/gigs")
 @require_auth
 def list_gigs():
+    page_raw = request.args.get("page", "1")
+    per_page_raw = request.args.get("per_page", "10")
+
+    try:
+        page = int(page_raw)
+        per_page = int(per_page_raw)
+    except ValueError:
+        abort(400)
+    if page < 1 or per_page < 1 or per_page > 25:
+        abort(400)
     user = g.current_user
     user_id = user["id"]
-    gigs = Gig.query.filter(Gig.user_id == user_id).all()
-    return jsonify([gig_to_dict(g) for g in gigs]), 200 
+    # gigs = Gig.query.filter(Gig.user_id == user_id).all()
+    pagination = Gig.query \
+        .filter(Gig.user_id == user_id) \
+        .order_by(Gig.id) \
+        .paginate(page=page, per_page=per_page, error_out=False)
+
+    gigs = pagination.items
+    total = pagination.total
+    pages = pagination.pages
+
+    items = [gig_to_dict(g) for g in gigs]
+
+    response = {
+        "data": {
+            "items": items,
+            "page": page,
+            "per_page": per_page,
+            "total": total,
+            "pages": pages
+        },
+        "error": None
+    }
+
+    return jsonify(response), 200 
 
 @gigs_bp.get("/gigs/<int:gig_id>")
 @require_auth
