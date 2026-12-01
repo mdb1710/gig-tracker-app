@@ -51,12 +51,12 @@ def get_gig(gig_id):
     gig = Gig.query.filter(Gig.id == gig_id).first()
     if not gig:
         return jsonify({
-            "code": "GIG_NOT_FOUND",
+            "code": "NOT_FOUND",
             "message": "gig not found"
         }), 404
     if gig.user_id != user["id"]:
         return jsonify({
-            "code": "ACCESS_ERROR",
+            "code": "FORBIDDEN",
             "message": "gig belongs to another user"
         }), 403
     return jsonify(gig_to_dict(gig)), 200
@@ -67,7 +67,7 @@ def create_gig():
     data = request.get_json()
     if not data or not all([data.get("title"), data.get("rate"), data.get("gig_type"), data.get("status")]):
         return jsonify({ 
-            "code": "DATA_ERROR",
+            "code": "VALIDATION_ERROR",
             "message": "missing or invalid fields"
         }), 400
     user_id = g.current_user["id"]
@@ -86,7 +86,8 @@ def create_gig():
         db.session.rollback()
         # keep your existing response body / status code
         return jsonify({
-            "error": "a gig with that title already exists"
+            "code": "GIG_CONFLICT",
+            "message": "a gig with that title already exists"
         }), 409
     return jsonify(gig_to_dict(new_gig)), 201
 
@@ -97,12 +98,12 @@ def update_gig(gig_id):
     existing_gig = Gig.query.filter(Gig.id == gig_id).first()
     if existing_gig is None:
         return jsonify({
-            "code": "GIG_NOT_FOUND",
+            "code": "NOT_FOUND",
             "message": "gig not found"
         }), 404
     if existing_gig.user_id != user["id"]:
         return jsonify({
-            "code": "ACCESS_ERROR",
+            "code": "FORBIDDEN",
             "message": "gig belongs to another user"
         }), 403
     data = request.get_json()
@@ -129,12 +130,12 @@ def delete_gig(gig_id):
     existing_gig = Gig.query.filter(Gig.id == gig_id).first()
     if existing_gig is None:
         return jsonify({
-            "code": "GIG_NOT_FOUND",
+            "code": "NOT_FOUND",
             "message": "gig not found"
         }), 404
     if existing_gig.user_id != user["id"]:
         return jsonify({
-            "code": "ACCESS_ERROR",
+            "code": "FORBIDDEN",
             "message": "gig belongs to another user"
         }), 403
     db.session.delete(existing_gig)
