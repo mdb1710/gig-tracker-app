@@ -11,7 +11,7 @@ git clone https://github.com/mdb1710/gig-tracker-app.git
 cd gig_tracker
 
 cp .env.example .env
-edit and fill in JWT_SECRET_KEY
+edit and fill in JWT_SECRET_KEY, APP_ENV, and DATABASE_URL from docker-compose.yml
 
 3. Build and run Docker Compose
 docker compose up --build
